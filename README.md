@@ -180,9 +180,9 @@ Registry: `Control Panel\Desktop` → `Wallpaper=""`, `WallpaperStyle="0"`, `Til
 Undo: resets background color to Windows 10 default blue (`0 78 152`). Wallpaper image path must be restored manually.
 
 ### Explorer-OpenWithNotepad.reg
-Adds "Открыть с помощью Блокнота" (Open with Notepad) to the context menu of any file.  
+Adds "Open with Notepad" to the context menu of any file.  
 **Level 3**: No GUI equivalent for adding context menu entries.  
-Registry: `HKCR\*\shell\Открыть с помощью Блокнота\command` → `notepad.exe %1`  
+Registry: `HKCR\*\shell\Open with Notepad\command` → `notepad.exe %1`  
 Undo: removes the key.
 
 ### Explorer-RegisterDLL.reg
@@ -196,15 +196,15 @@ Nine files, each adding one item to a **Tools** submenu in the desktop backgroun
 
 | # | Item | Action |
 |---|------|--------|
-| 1 | Управление компьютером | `mmc.exe compmgmt.msc` |
-| 2 | Панель управления | `control.exe` |
-| 3 | Диспетчер задач | `taskmgr` |
-| 4 | Редактор реестра | `regedit` |
-| 5 | Программы и компоненты | `control appwiz.cpl` |
-| 6 | Система | `control.exe /name Microsoft.System` |
-| 7 | PowerShell (Администратор) | PowerShell elevated via `Start-Process -Verb RunAs` |
-| 8 | CMD (Администратор) | CMD elevated via `Start-Process -Verb RunAs` |
-| 9 | Перегрузить реестр | `gpupdate /force` + `explorer.exe` restart |
+| 1 | Computer Management | `mmc.exe compmgmt.msc` |
+| 2 | Control Panel | `control.exe` |
+| 3 | Task Manager | `taskmgr` |
+| 4 | Registry Editor | `regedit` |
+| 5 | Programs and Features | `control appwiz.cpl` |
+| 6 | System | `control.exe /name Microsoft.System` |
+| 7 | PowerShell (Administrator) | PowerShell elevated via `Start-Process -Verb RunAs` |
+| 8 | CMD (Administrator) | CMD elevated via `Start-Process -Verb RunAs` |
+| 9 | Reload Registry | `gpupdate /force` + `explorer.exe` restart |
 
 **Level 3**: No GUI for adding context menu entries.  
 Each Undo file removes only its own subkey. `Explorer-ContextMenu-Tools-RemoveAll.reg` removes the entire Tools submenu at once.
@@ -360,7 +360,7 @@ Registry: `HKCU\...\Explorer\Advanced` → `TaskbarAl=0` (0=left, 1=center)
 Undo: sets TaskbarAl=1.
 
 ### Create-TempSymlink.ps1
-Creates `C:\Тemp` (Т is Cyrillic — visually identical to Latin T) as a symbolic link to `%TEMP%` of the current user. Useful for software that hardcodes `C:\Temp`. Requires Administrator rights. If `C:\Тemp` already exists as a symlink it is replaced; if it is a real folder the script exits without changes.  
+Creates a symbolic link `C:\[Cyr-T]emp` where the T is the Cyrillic letter U+0422 (visually identical to Latin T), pointing to `%TEMP%` of the current user. Useful for software that hardcodes `C:\Temp`. Requires Administrator rights. If the link already exists as a symlink it is replaced; if it is a real folder the script exits without changes.  
 Undo: removes the symlink only.
 
 ### Create-TotalCommanderDir.ps1
