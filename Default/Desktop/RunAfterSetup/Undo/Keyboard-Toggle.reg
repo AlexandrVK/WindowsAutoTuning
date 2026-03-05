@@ -1,0 +1,7 @@
+Windows Registry Editor Version 5.00
+
+;Восстановить переключение языков по умолчанию (Alt+Shift)
+[HKEY_CURRENT_USER\Keyboard Layout\Toggle]
+"Hotkey"="1"
+"Language Hotkey"="1"
+"Layout Hotkey"="1"

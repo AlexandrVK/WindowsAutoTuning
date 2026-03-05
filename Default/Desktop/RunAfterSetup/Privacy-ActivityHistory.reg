@@ -1,0 +1,17 @@
+Windows Registry Editor Version 5.00
+
+; Отключить отслеживание активности (Activity History / Timeline - Win+Tab)
+;
+; УРОВЕНЬ 2 - gpedit:
+;   gpedit.msc -> Конфигурация компьютера -> Административные шаблоны
+;   -> Система -> Политики ОС
+;   -> "Разрешить публикацию действий пользователей" - Отключить
+;   -> "Разрешить отправку действий пользователей" - Отключить
+;
+; До изменения: ключи отсутствуют (журнал активности включён)
+; После: EnableActivityFeed=0, PublishUserActivities=0, UploadUserActivities=0
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System]
+"EnableActivityFeed"=dword:00000000
+"PublishUserActivities"=dword:00000000
+"UploadUserActivities"=dword:00000000

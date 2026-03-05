@@ -1,0 +1,5 @@
+Windows Registry Editor Version 5.00
+
+;Вернуть пункт "Предложить способы завершения настройки устройства"
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer]
+"NoHardwareTab"=dword:00000000

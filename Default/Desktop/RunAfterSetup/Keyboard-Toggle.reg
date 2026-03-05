@@ -1,0 +1,16 @@
+Windows Registry Editor Version 5.00
+
+; Горячая клавиша переключения языка ввода: Ctrl+Shift
+;
+; УРОВЕНЬ 1 - GUI:
+;   Параметры (Win+I) -> Время и язык -> Язык -> Клавиатура
+;   -> "Горячие клавиши для раскладок клавиатуры"
+;   -> "Смена языка ввода" -> выбрать "Ctrl+Shift"
+;
+; Значения: "1"=Alt+Shift (по умолчанию), "2"=Ctrl+Shift, "3"=нет
+; До изменения: "1" (Alt+Shift)  |  После: "2" (Ctrl+Shift)
+
+[HKEY_CURRENT_USER\Keyboard Layout\Toggle]
+"Hotkey"="2"
+"Language Hotkey"="2"
+"Layout Hotkey"="3"

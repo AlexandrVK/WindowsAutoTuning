@@ -1,0 +1,11 @@
+Windows Registry Editor Version 5.00
+
+; Убрать всплывающее предложение "Завершите настройку устройства"
+;
+; УРОВЕНЬ 3 - прямой реестр (прямого gpedit аналога нет):
+;   HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer -> NoHardwareTab
+; До изменения: значение отсутствует (подсказки включены)
+; После: NoHardwareTab = 1
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer]
+"NoHardwareTab"=dword:00000001

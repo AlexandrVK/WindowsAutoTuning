@@ -1,0 +1,5 @@
+Windows Registry Editor Version 5.00
+
+;Восстановить суффикс "- Ярлык" для создаваемых ярлыков
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer]
+"link"=hex:1e,00,00,00

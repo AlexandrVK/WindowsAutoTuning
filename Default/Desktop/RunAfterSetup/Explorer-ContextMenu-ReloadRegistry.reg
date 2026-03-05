@@ -1,0 +1,22 @@
+Windows Registry Editor Version 5.00
+
+; Подменю Tools — пункт контекстного меню рабочего стола
+;
+; Применяет групповые политики (gpupdate /force) и перезапускает explorer.exe
+; УРОВЕНЬ 3 - прямой реестр (GUI для добавления пунктов контекстного меню отсутствует):
+;   HKCR\Directory\Background\shell\Tools\shell\07_ReloadReg
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools]
+"MUIVerb"="Tools"
+"Icon"="shell32.dll,-16826"
+"subcommands"=""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell]
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell\07_ReloadReg]
+"MUIVerb"="Перегрузить реестр"
+"Icon"="regedit.exe,0"
+"HasLUAShield"=""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell\07_ReloadReg\command]
+@="powershell.exe -NoProfile -WindowStyle Hidden -Command \"gpupdate /force | Out-Null; Stop-Process -Name explorer -Force; Start-Process explorer\""

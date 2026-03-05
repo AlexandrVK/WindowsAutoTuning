@@ -1,0 +1,8 @@
+Windows Registry Editor Version 5.00
+
+;Удалить пункты регистрации из контекстного меню .dll
+[-HKEY_CLASSES_ROOT\dllfile\Shell\Регистрация файла]
+[-HKEY_CLASSES_ROOT\dllfile\Shell\Отменить регистрацию файла]
+
+;Удалить пункт регистрации из контекстного меню .ocx
+[-HKEY_CLASSES_ROOT\ocxfile\Shell\Регистрация]

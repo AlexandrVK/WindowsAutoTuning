@@ -1,0 +1,30 @@
+Windows Registry Editor Version 5.00
+
+; Добавить пункты регистрации/отмены в контекстное меню .dll и .ocx файлов
+;
+; УРОВЕНЬ 3 - прямой реестр (GUI для этого отсутствует):
+;   HKCR\dllfile\Shell\<имя>\command
+;   HKCR\ocxfile\Shell\<имя>\command
+;
+; До изменения: пункты отсутствуют
+; После: в контекстном меню .dll появляются "Регистрация файла" и "Отменить регистрацию"
+;        в контекстном меню .ocx появляется "Регистрация"
+
+[HKEY_CLASSES_ROOT\dllfile\Shell]
+
+[HKEY_CLASSES_ROOT\dllfile\Shell\Регистрация файла]
+
+[HKEY_CLASSES_ROOT\dllfile\Shell\Регистрация файла\command]
+@="regsvr32.exe \"%1\""
+
+[HKEY_CLASSES_ROOT\dllfile\Shell\Отменить регистрацию файла]
+
+[HKEY_CLASSES_ROOT\dllfile\Shell\Отменить регистрацию файла\command]
+@="regsvr32.exe /u \"%1\""
+
+[HKEY_CLASSES_ROOT\ocxfile\Shell]
+
+[HKEY_CLASSES_ROOT\ocxfile\Shell\Регистрация]
+
+[HKEY_CLASSES_ROOT\ocxfile\Shell\Регистрация\command]
+@="regsvr32.exe \"%1\""

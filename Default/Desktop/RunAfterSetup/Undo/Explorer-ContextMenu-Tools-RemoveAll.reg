@@ -1,0 +1,4 @@
+Windows Registry Editor Version 5.00
+
+;Удалить всё подменю Tools из контекстного меню рабочего стола
+[-HKEY_CLASSES_ROOT\Directory\Background\shell\Tools]

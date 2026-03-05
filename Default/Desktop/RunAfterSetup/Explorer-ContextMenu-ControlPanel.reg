@@ -1,0 +1,22 @@
+Windows Registry Editor Version 5.00
+
+; Подменю Tools — пункт контекстного меню рабочего стола
+;
+; Открывает классическую Панель управления
+; УРОВЕНЬ 3 - прямой реестр (GUI для добавления пунктов контекстного меню отсутствует):
+;   HKCR\Directory\Background\shell\Tools\shell\00b_ControlPanel
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools]
+"MUIVerb"="Tools"
+"Icon"="shell32.dll,-16826"
+"subcommands"=""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell]
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell\00b_ControlPanel]
+"MUIVerb"="Панель управления"
+"Icon"="control.exe,0"
+"HasLUAShield"=""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell\00b_ControlPanel\command]
+@="control.exe"

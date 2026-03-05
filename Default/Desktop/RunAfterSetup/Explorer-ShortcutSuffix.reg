@@ -1,0 +1,11 @@
+Windows Registry Editor Version 5.00
+
+; Убрать суффикс "- Ярлык" при создании ярлыков
+;
+; УРОВЕНЬ 3 - прямой реестр (GUI и gpedit для этой настройки отсутствуют):
+;   HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer -> значение "link" (REG_BINARY)
+; До изменения: hex:1e,00,00,00  (суффикс включён)
+; После:        hex:00,00,00,00  (суффикс отключён)
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer]
+"link"=hex:00,00,00,00

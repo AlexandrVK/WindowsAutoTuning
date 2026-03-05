@@ -1,0 +1,4 @@
+Windows Registry Editor Version 5.00
+
+;Удалить подпункт 04_System из подменю Tools
+[-HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell\04_System]

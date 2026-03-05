@@ -1,0 +1,12 @@
+Windows Registry Editor Version 5.00
+
+; Снять ограничение срока действия пароля для доменных учётных записей (Netlogon)
+;
+; УРОВЕНЬ 3 - прямой реестр (GUI и gpedit для этого параметра отсутствуют):
+;   HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters -> MaxPWAge
+;
+; До изменения: MaxPWAge = 30 (30 дней)
+; После:        MaxPWAge = 0  (без ограничения)
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters]
+"MaxPWAge"=dword:00000000

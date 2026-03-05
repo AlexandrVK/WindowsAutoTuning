@@ -1,0 +1,22 @@
+Windows Registry Editor Version 5.00
+
+; Подменю Tools — пункт контекстного меню рабочего стола
+;
+; Запускает CMD от имени Администратора
+; УРОВЕНЬ 3 - прямой реестр (GUI для добавления пунктов контекстного меню отсутствует):
+;   HKCR\Directory\Background\shell\Tools\shell\06_CMD
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools]
+"MUIVerb"="Tools"
+"Icon"="shell32.dll,-16826"
+"subcommands"=""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell]
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell\06_CMD]
+"MUIVerb"="CMD (Администратор)"
+"Icon"="cmd.exe,0"
+"HasLUAShield"=""
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\Tools\shell\06_CMD\command]
+@="powershell.exe -NoProfile -WindowStyle Hidden -Command \"Start-Process cmd -Verb RunAs\""

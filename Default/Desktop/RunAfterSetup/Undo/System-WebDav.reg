@@ -1,0 +1,5 @@
+Windows Registry Editor Version 5.00
+
+;Восстановить стандартный лимит размера файла WebDav (50 МБ)
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WebClient\Parameters]
+"FileSizeLimitInBytes"=dword:02faf080

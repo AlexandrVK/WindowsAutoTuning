@@ -1,0 +1,9 @@
+Windows Registry Editor Version 5.00
+
+;Восстановить Cortana
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search]
+"AllowCortana"=dword:00000001
+"AllowCortanaAboveLock"=dword:00000001
+"AllowSearchToUseLocation"=dword:00000001
+"DisableWebSearch"=dword:00000000
+"ConnectedSearchUseWeb"=dword:00000001

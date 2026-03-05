@@ -1,0 +1,12 @@
+Windows Registry Editor Version 5.00
+
+; Убрать лимит размера файла WebDav (~50 МБ по умолчанию)
+;
+; УРОВЕНЬ 3 - прямой реестр (GUI и gpedit для этого параметра отсутствуют):
+;   HKLM\SYSTEM\CurrentControlSet\Services\WebClient\Parameters -> FileSizeLimitInBytes
+;
+; До изменения: 0x02FAF080 (50 МБ)
+; После:        0xFFFFFFFF (~4 ГБ, максимум DWORD)
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WebClient\Parameters]
+"FileSizeLimitInBytes"=dword:ffffffff

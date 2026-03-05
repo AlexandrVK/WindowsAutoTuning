@@ -1,0 +1,31 @@
+Windows Registry Editor Version 5.00
+
+; Отключить телеметрию и сбор диагностических данных
+;
+; УРОВЕНЬ 2 - gpedit:
+;   gpedit.msc -> Конфигурация компьютера -> Административные шаблоны
+;   -> Компоненты Windows -> Сбор данных и предварительные сборки
+;   -> "Разрешить телеметрию" - Включить, значение: 0 (Безопасность)
+;   Примечание: на Windows 10 Home/Pro минимум = 1 (Basic)
+;   ключ = 0 всё равно частично снижает объём сбора данных
+;
+; Службы DiagTrack и dmwappushservice отключаются напрямую (нет GUI/gpedit):
+;   Start: 2=Auto, 3=Manual, 4=Disabled
+; До изменения: AllowTelemetry=1, службы запущены
+; После:        AllowTelemetry=0, службы отключены (Start=4)
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DataCollection]
+"AllowTelemetry"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection]
+"AllowTelemetry"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DiagTrack]
+"Start"=dword:00000004
+
+[HKEY_CURRENT_USER\Software\Microsoft\Siuf\Rules]
+"NumberOfSIUFInPeriod"=dword:00000000
+"PeriodInNanoSeconds"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\dmwappushservice]
+"Start"=dword:00000004
