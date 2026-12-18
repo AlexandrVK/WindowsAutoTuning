@@ -1,6 +1,15 @@
-# Создание каталога Total Commander с полными правами для пользователей
-# 64-bit Windows: C:\Program Files (x86)\Total Commander\
-# 32-bit Windows: C:\Program Files\Total Commander\
+﻿# Создать каталог Total Commander с полными правами для группы «Пользователи» (BUILTIN\Users)
+# Create Total Commander directory with Full Control for BUILTIN\Users (SID S-1-5-32-545)
+#
+# УРОВЕНЬ 3 / LEVEL 3 — Прямая команда скриптом (права просматриваются и меняются в GUI):
+#   RU: Проводник -> C:\Program Files (x86)\Total Commander (на x64) или C:\Program Files\Total Commander (на x86)
+#       -> ПКМ по папке -> Свойства -> вкладка «Безопасность» -> Изменить -> Пользователи: Полный доступ
+#   EN: File Explorer -> C:\Program Files (x86)\Total Commander (x64) or C:\Program Files\Total Commander (x86)
+#       -> Right-click folder -> Properties -> Security tab -> Edit -> Users: Full control
+#
+# Что изменено / What changed:
+#   До / Before:    Каталог отсутствует (только права Администратора на Program Files)
+#   После / After:  Каталог создан, BUILTIN\Users (S-1-5-32-545) выданы права FullControl с наследованием
 
 $is64bit = [Environment]::Is64BitOperatingSystem
 $tcPath  = if ($is64bit) { "C:\Program Files (x86)\Total Commander" } `

@@ -12,13 +12,13 @@ Compatible with **Windows 10** and **Windows 11**. Settings that only apply to o
 
 ### File priority rule
 
-Every file follows a three-level priority for how the setting can be viewed and changed manually after applying:
+Every file follows a three-level priority for how the setting can be viewed and changed manually after applying (comments inside every file are documented in both **Russian and English** Windows UI terminology):
 
-- **Level 1 — GUI** — available in Windows Settings (Win+I) or Control Panel. The GUI path is documented in the file's comments.
-- **Level 2 — gpedit** — managed via Group Policy Editor (`gpedit.msc`). The exact policy path is documented in the file's comments.
-- **Level 3 — Registry** — no GUI or gpedit equivalent exists. The registry key path, default value, and changed value are documented in the file's comments.
+- **Level 1 — GUI** — equivalent to a user action in Windows Settings (Win+I), Control Panel, or `services.msc`, and **fully reversible in the GUI** (no blocking `Policies` lock).
+- **Level 2 — gpedit / secpol** — when no GUI option exists, policies are written directly into Local Group Policy (`C:\Windows\System32\GroupPolicy\Machine|User\Registry.pol` and `gpt.ini`) via the built-in helper `Manual\LocalGpo.ps1` (no third-party binaries) and synced to the live registry. Policies genuinely appear as Enabled/Disabled inside `gpedit.msc` and can be toggled by the user there (Windows Home falls back to the live registry automatically).
+- **Level 3 — Registry / direct command** — no GUI or policy equivalent exists. The registry path/action and before/after values are documented in the file's comments.
 
-When writing new files: always try Level 1 first, then Level 2, then Level 3 as a last resort.
+When writing new files: always try Level 1 first, then Level 2 (via `Manual\LocalGpo.ps1`), then Level 3 as a last resort.
 
 ### How the injector works
 
@@ -27,10 +27,9 @@ When writing new files: always try Level 1 first, then Level 2, then Level 3 as 
 On launch it requests UAC elevation if not already running as Administrator, then processes the `RunAfterSetup` folder in this order:
 
 ```
-1. .bat / .cmd files  (except injector.cmd itself)
-2. .reg files         (imported silently via regedit /s)
-3. gpupdate /force
-4. .ps1 files         (powershell -NoProfile -ExecutionPolicy Bypass)
+1. .bat / .cmd files  (except injector.cmd and Run-Manual.cmd)
+2. .reg files         (imported via reg import)
+3. .ps1 files         (powershell -NoProfile -ExecutionPolicy Bypass)
 ```
 
 After all files are processed:
@@ -39,6 +38,13 @@ After all files are processed:
 - A log is written to `%TEMP%\RunAfterSetup.log`.
 
 The `Undo\` subfolder is **never touched** by the injector. Run files from it manually to revert individual settings.
+
+### Manual re-run (`Manual\Run-Manual.cmd`)
+
+To manually re-apply all scripts from `RunAfterSetup\` without deleting the script or hiding the folder, run `Desktop\RunAfterSetup\Manual\Run-Manual.cmd`:
+- Prompts `Continue? (Y/N)` once at startup (prevents accidental launch; passed across UAC via `/confirmed` so it is not asked twice).
+- Prevents duplicate runs via a PID-validated lock file `%TEMP%\RunManual.lock` (auto-recovers if the window was closed forcibly).
+- Writes a log to `%TEMP%\RunManual.log`.
 
 ### Deployment on a USB flash drive
 
@@ -81,7 +87,7 @@ Default\
     ├── readme.txt
     │
     ├── — Keyboard ────────────────────────────────────────────────────
-    ├── Keyboard-Layouts.reg                              [L1]
+    ├── Keyboard-Layouts.ps1                              [L1]
     ├── Keyboard-Toggle.reg                               [L1]
     │
     ├── — Explorer / Desktop ──────────────────────────────────────────
@@ -103,41 +109,46 @@ Default\
     │
     ├── — Internet / Security ─────────────────────────────────────────
     ├── Internet-Warnings.reg                             [L1]
-    ├── Internet-LowRiskFiles.reg                         [L2]
+    ├── Internet-LowRiskFiles.ps1                         [L2]  gpedit.msc
     │
     ├── — Policies ────────────────────────────────────────────────────
-    ├── Policies-DisableLock.reg                          [L2]
-    ├── Policies-NoHardwareTab.reg                        [L3]
+    ├── Policies-DisableLock.ps1                          [L2]  gpedit.msc
+    ├── Policies-NoHardwareTab.reg                        [L1]
     │
     ├── — Privacy ─────────────────────────────────────────────────────
-    ├── Privacy-Telemetry.reg                             [L2]
-    ├── Privacy-ActivityHistory.reg                       [L2]
+    ├── Privacy-Telemetry.ps1                             [L2/L1] gpedit.msc + services/tasks
+    ├── Privacy-ActivityHistory.ps1                       [L2]  gpedit.msc
     ├── Privacy-TailoredExperiences.reg                   [L1]
     ├── Privacy-StartMenuAds.reg                          [L1/L3]
-    ├── Disable-Cortana.reg                               [L2]
+    ├── Disable-Cortana.ps1                               [L2]  gpedit.msc
     │
     ├── — System ──────────────────────────────────────────────────────
-    ├── System-Netlogon.reg                               [L3]
     ├── System-WebDav.reg                                 [L3]
     │
     ├── — Scripts ─────────────────────────────────────────────────────
     ├── Set-UkraineTimezone.bat                           [L1]
-    ├── Disable-W11Upgrade.ps1                            [L3]  Windows 10 only
+    ├── Disable-W11Upgrade.ps1                            [L2]  Windows 10 only (gpedit.msc)
     ├── Disable-DeliveryOptimization.ps1                  [L1]
-    ├── Disable-NewsAndInterests.ps1                      [L1]
+    ├── Disable-NewsAndInterests.ps1                      [L1/L2] Win 11 GUI / Win 10 gpedit.msc
     ├── Disable-SysMain.ps1                               [L1]  SSD only
+    ├── Disable-UnusedServices.ps1                        [L1]  MapsBroker, Fax
     ├── Disable-WindowsDefender.ps1                       [L1]
     ├── Disable-WindowsSearch.ps1                         [L1]
     ├── Enable-NetworkDiscoveryAndSharing.ps1             [L1]
     ├── Enable-StorageSense.ps1                           [L1]
-    ├── Hide-MeetNowIcon.ps1                              [L1]
+    ├── Hide-MeetNowIcon.ps1                              [L2]  Windows 10 only (gpedit.msc)
     ├── Hide-SearchBox.ps1                                [L1]
+    ├── Unpin-TaskbarApps.ps1                             [L1]  keep File Explorer only
     ├── Remove-OneDriveStartup.ps1                        [L1]
     ├── Set-HighPerformancePower.ps1                      [L1]  Desktop only
-    ├── Set-PasswordNeverExpires.ps1                      [L1]
+    ├── Set-PasswordNeverExpires.ps1                      [L1/L2]
     ├── Set-W11StartMenuLeft.ps1                          [L1]  Windows 11 only
-    ├── Create-TempSymlink.ps1
-    ├── Create-TotalCommanderDir.ps1
+    ├── Create-TempSymlink.ps1                            [L3]
+    ├── Create-TotalCommanderDir.ps1                      [L3]
+    │
+    ├── Manual\
+    │   ├── Run-Manual.cmd                                Manual re-run
+    │   └── LocalGpo.ps1                                  Registry.pol helper for gpedit.msc
     │
     └── Undo\                      Manual rollback — NOT run by injector
         ├── (one rollback file per file above)
@@ -149,11 +160,10 @@ Default\
 
 ## Block 3 — Module Descriptions
 
-### Keyboard-Layouts.reg
-Sets three keyboard input layouts: English US (primary), Russian, Ukrainian.  
+### Keyboard-Layouts.ps1
+Sets three keyboard input layouts via `Set-WinUserLanguageList`: English US (`en-US`, primary), Russian (`ru-RU`), Ukrainian (`uk-UA`).  
 **Level 1**: Settings → Time & Language → Language → Add a language. Order in the list determines switch order.  
-Registry: `HKCU\Keyboard Layout\Preload` → `"1"="00000409"`, `"2"="00000419"`, `"3"="00000422"`  
-Undo: restores English US only.
+Undo: restores `en-US` only.
 
 ### Keyboard-Toggle.reg
 Sets the keyboard layout switch hotkey to Ctrl+Shift.  
@@ -169,30 +179,25 @@ Default: `hex:1e,00,00,00` → Changed: `hex:00,00,00,00`
 Undo: restores default value.
 
 ### Explorer-DesktopIcons.reg
-Shows system icons on the desktop: This PC, Control Panel, Network.  
+Shows system icons on the desktop: This PC (`{20D04FE0-...}`), Control Panel (`{5399E694-...}`), Network (`{F02C1A0D-...}`).  
 **Level 1**: Settings → Personalization → Themes → Desktop icon settings.  
 Registry: `HKCU\...\HideDesktopIcons\NewStartPanel` — icon GUIDs set to `dword:0` (show).  
-Undo: sets all GUIDs to `dword:1` (hide — Windows 10 default).
-
-Sets a solid black desktop background.  
-**Level 1**: Settings → Personalization → Background → Solid color → black (#000000).  
-Registry: `Control Panel\Desktop` → `Wallpaper=""`, `WallpaperStyle="0"`, `TileWallpaper="0"`; `Control Panel\Colors` → `Background="0 0 0"`  
-Undo: resets background color to Windows 10 default blue (`0 78 152`). Wallpaper image path must be restored manually.
+Undo: sets all GUIDs to `dword:1` (hide — Windows 10/11 default).
 
 ### Explorer-OpenWithNotepad.reg
 Adds "Open with Notepad" to the context menu of any file.  
 **Level 3**: No GUI equivalent for adding context menu entries.  
-Registry: `HKCR\*\shell\Open with Notepad\command` → `notepad.exe %1`  
+Registry: `HKCR\*\shell\Открыть с помощью Блокнота\command` → `notepad.exe "%1"`  
 Undo: removes the key.
 
 ### Explorer-RegisterDLL.reg
-Adds Register and Unregister to the context menu of `.dll` files, and Register to `.ocx` files (via `regsvr32`).  
+Adds Register and Unregister to the context menu of `.dll` files, and Register to `.ocx` files (elevated `regsvr32` via UAC).  
 **Level 3**: No GUI equivalent.  
 Registry: `HKCR\dllfile\Shell`, `HKCR\ocxfile\Shell`  
 Undo: removes the added keys.
 
 ### Explorer-ContextMenu-\* (Tools submenu)
-Nine files, each adding one item to a **Tools** submenu in the desktop background right-click menu. Sorted by filename prefix:
+Nine files, each adding one item to a **Tools** submenu in the desktop and folder background right-click menu (on Windows 11, shown under "Show more options" / `Shift+F10`). Sorted by key prefix:
 
 | # | Item | Action |
 |---|------|--------|
@@ -201,10 +206,10 @@ Nine files, each adding one item to a **Tools** submenu in the desktop backgroun
 | 3 | Task Manager | `taskmgr` |
 | 4 | Registry Editor | `regedit` |
 | 5 | Programs and Features | `control appwiz.cpl` |
-| 6 | System | `control.exe /name Microsoft.System` |
-| 7 | PowerShell (Administrator) | PowerShell elevated via `Start-Process -Verb RunAs` |
-| 8 | CMD (Administrator) | CMD elevated via `Start-Process -Verb RunAs` |
-| 9 | Reload Registry | `gpupdate /force` + `explorer.exe` restart |
+| 6 | System | `control.exe sysdm.cpl` (classic System Properties) |
+| 7 | PowerShell (Administrator) | Elevated PowerShell in the current folder (`%V`) |
+| 8 | CMD (Administrator) | Elevated CMD in the current folder (`%V`) |
+| 9 | Reload Registry | Elevated `gpupdate /force` + `explorer.exe` restart |
 
 **Level 3**: No GUI for adding context menu entries.  
 Each Undo file removes only its own subkey. `Explorer-ContextMenu-Tools-RemoveAll.reg` removes the entire Tools submenu at once.
@@ -215,34 +220,31 @@ Disables four Internet Settings warnings: certificate address mismatch, intranet
 Registry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings` — four values set to 0.  
 Undo: restores all to 1.
 
-### Internet-LowRiskFiles.reg
-Suppresses the "Open File — Security Warning" for common file types (.exe, .bat, .reg, .msi, .zip etc.). Disables the zone mark ("file from another computer") on downloaded files.  
+### Internet-LowRiskFiles.ps1
+Suppresses the "Open File — Security Warning" for common file types (.exe, .bat, .reg, .msi, .zip etc.) and disables Zone.Identifier marks. Written to `User\Registry.pol` via `Manual\LocalGpo.ps1` (genuinely visible in `gpedit.msc`).  
 **Level 2**: gpedit → User Config → Admin Templates → Windows Components → Attachment Manager.  
-Undo: removes both registry keys.
+Undo: resets both policies to "Not Configured" in `gpedit.msc` and registry.
 
-### Policies-DisableLock.reg
-Disables workstation lock via Win+L and Ctrl+Alt+Del → Lock.  
+### Policies-DisableLock.ps1
+Disables workstation lock via Win+L and Ctrl+Alt+Del → Lock. Written to `User\Registry.pol` via `Manual\LocalGpo.ps1` (genuinely visible in `gpedit.msc`).  
 **Level 2**: gpedit → User Config → Admin Templates → System → Ctrl+Alt+Del Options → Remove Lock Computer → Enabled.  
-Registry: `HKCU\...\Policies\System` → `DisableLockWorkstation=1`  
-Undo: sets value to 0.
+Undo: resets the policy to "Not Configured" in `gpedit.msc` and registry.
 
 ### Policies-NoHardwareTab.reg
-Removes the "Suggest ways to finish setting up your device" notification after login.  
-**Level 3**: No gpedit equivalent.  
-Registry: `HKCU\...\Policies\Explorer` → `NoHardwareTab=1`  
-Undo: sets value to 0.
+Removes the "Suggest ways to finish setting up your device" (SCOOBE) prompt after login.  
+**Level 1**: Settings → System → Notifications (Win 11: Additional settings) → "Suggest ways to get the most out of Windows and finish setting up this device" → Off.  
+Registry: `HKCU\...\UserProfileEngagement` → `ScoobeSystemSettingEnabled=0`, `HKCU\...\ContentDeliveryManager` → `SubscribedContent-310093Enabled=0`  
+Undo: sets both values to `1`.
 
-### Privacy-Telemetry.reg
-Sets `AllowTelemetry=0` in both the policy and config branches. Disables the DiagTrack and dmwappushservice services (`Start=4`).  
-**Level 2**: gpedit → Computer Config → Admin Templates → Windows Components → Data Collection → Allow Telemetry → 0 (Security).  
-Note: on Home/Pro the minimum effective value is 1 (Basic) — setting 0 still partially reduces data collection.  
-Undo: restores AllowTelemetry=1, re-enables both services.
+### Privacy-Telemetry.ps1
+Writes `AllowTelemetry=0`, `DoNotShowFeedbackNotifications=1`, and `CEIPEnable=0` into `Machine\Registry.pol` via `Manual\LocalGpo.ps1` (genuinely visible in `gpedit.msc`). Disables `DiagTrack` and `dmwappushservice`, SIUF feedback prompts, and 5 CEIP / Application Experience scheduled tasks.  
+**Level 2** (`gpedit.msc`) + **Level 1** (`services.msc`, `taskschd.msc`, Settings).  
+Undo: resets policies to "Not Configured" in `gpedit.msc`, restores services (`DiagTrack` Automatic, `dmwappushservice` Manual) and all 5 scheduled tasks.
 
-### Privacy-ActivityHistory.reg
-Disables Activity History and Timeline (Win+Tab).  
-**Level 2**: gpedit → Computer Config → Admin Templates → System → OS Policies → Allow publishing / upload of user activities → Disabled.  
-Registry: `HKLM\SOFTWARE\Policies\Microsoft\Windows\System` — three keys set to 0.  
-Undo: restores all to 1.
+### Privacy-ActivityHistory.ps1
+Disables Activity History and Timeline (Win+Tab). Written to `Machine\Registry.pol` via `Manual\LocalGpo.ps1` (genuinely visible in `gpedit.msc`).  
+**Level 2**: gpedit → Computer Config → Admin Templates → System → OS Policies → Enables Activity Feed / Allow publishing / upload of User Activities → Disabled.  
+Undo: resets all three policies to "Not Configured" in `gpedit.msc` and registry.
 
 ### Privacy-TailoredExperiences.reg
 Disables personalized tips, ads, and recommendations based on diagnostic data.  
@@ -257,18 +259,10 @@ Keys for silent app installation have no GUI — Level 3.
 Registry: `HKCU\...\ContentDeliveryManager` — 13 keys set to 0.  
 Undo: restores all to 1.
 
-### Disable-Cortana.reg
-Disables Cortana and web search in the Start menu search bar.  
-**Level 2**: gpedit → Computer Config → Admin Templates → Windows Components → Search → Allow Cortana → Disabled.  
-Registry: `HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search` — 5 keys.  
-Undo: removes all five keys.
-
-### System-Netlogon.reg
-Removes the password expiry limit for Netlogon domain accounts.  
-**Level 3**: No GUI or gpedit equivalent.  
-Registry: `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` → `MaxPWAge`  
-Default: 30 days → Changed: 0 (unlimited)  
-Undo: restores 30 days.
+### Disable-Cortana.ps1
+Disables Cortana and Bing web search in the Start menu search bar (Windows 10 and Windows 11). Written to `Machine\Registry.pol` and `User\Registry.pol` via `Manual\LocalGpo.ps1` (genuinely visible in `gpedit.msc`).  
+**Level 2**: gpedit → Computer Config → Windows Components → Search; User Config → File Explorer (`DisableSearchBoxSuggestions=1`).  
+Undo: resets all six policies to "Not Configured" in `gpedit.msc` and registry.
 
 ### System-WebDav.reg
 Removes the WebDav client file size upload limit.  
@@ -284,32 +278,34 @@ Command: `tzutil /s "FLE Standard Time"`
 Undo: sets Russian Standard Time (UTC+3).
 
 ### Disable-W11Upgrade.ps1
-Fixes Windows 10 version 22H2 as the target update version, blocking the Windows 11 upgrade offer. Security and quality updates continue normally. **Applied only on Windows 10** — skips automatically on Windows 11 (build ≥ 22000).  
-**Level 3**: No gpedit equivalent on Home/Pro. Verify directly in regedit:
-`HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` — three keys: `ProductVersion`, `TargetReleaseVersion`, `TargetReleaseVersionInfo`.  
+Pins the target Windows 10 release (`22H2`, or current `DisplayVersion` on LTSC), blocking the Windows 11 upgrade offer. **Applied only on Windows 10** — skips automatically on Windows 11 (build ≥ 22000).  
+**Level 2**: gpedit (Pro/Enterprise) → Computer Config → Admin Templates → Windows Components → Windows Update → Manage updates offered from Windows Update → Select the target Feature Update version.  
+Registry: `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` — `ProductVersion`, `TargetReleaseVersion`, `TargetReleaseVersionInfo`.  
 Undo: removes the three policy keys, allowing Windows Update to offer Windows 11 again.
 
 ### Disable-DeliveryOptimization.ps1
-Sets P2P mode to HTTP only (`DODownloadMode=0`) — disables uploading and downloading Windows updates to/from other PCs. Written to the standard config branch so the Settings toggle remains interactive.  
-**Level 1**: Settings → Windows Update → Advanced options → Delivery Optimization → Allow downloads from other PCs → Off.  
-Undo: sets DODownloadMode=3 (LAN), re-enables the DoSvc service.
+Sets P2P mode to HTTP only (`DownloadMode=0`) — disables uploading and downloading Windows updates to/from other PCs. Written to the GUI store `HKEY_USERS\S-1-5-20\...\DeliveryOptimization\Settings` and `Config` **without Policies**, so the Settings toggle remains fully interactive and reversible (`DoSvc` is not disabled).  
+**Level 1**: Settings → Windows Update → Delivery Optimization → Allow downloads from other PCs → Off.  
+Undo: restores `DownloadMode=1` (LAN).
 
 ### Disable-NewsAndInterests.ps1
-Hides the News and Interests widget from the taskbar. Written to standard HKCU so the right-click taskbar menu remains interactive.  
-**Level 1**: Right-click taskbar → News and interests → Turn off.  
-Registry: `HKCU\...\Feeds` → `ShellFeedsTaskbarViewMode=2` (0=show, 1=icon only, 2=hide)  
-Undo: sets value to 0.
+On **Windows 11**, hides the Widgets button via pure **Level 1** (`TaskbarDa=0`, no `Dsh` policy — fully reversible in Settings). On **Windows 10**, disables News and Interests via **Level 2** (`Windows Feeds\EnableFeeds=0` in `Machine\Registry.pol`, visible in `gpedit.msc`) + `HKCU\...\Feeds`.  
+Undo: restores `TaskbarDa=1` on Win 11, or resets the policy to "Not Configured" and restores `Feeds` on Win 10.
 
 ### Disable-SysMain.ps1
-Disables the SysMain (Superfetch) service **only if the system drive is an SSD**. On HDD Superfetch is useful and is left enabled. If disk type cannot be determined the service is left enabled. Detection uses `Get-PhysicalDisk` with a fallback to `MSFT_PhysicalDisk` WMI.  
+Disables the SysMain (Superfetch) service **only if the system drive is an SSD**. On HDD Superfetch is useful and is left enabled. If disk type cannot be determined the service is left enabled. Detection uses `Get-Partition` + `Get-PhysicalDisk` with a fallback to `MSFT_PhysicalDisk` WMI.  
 **Level 1**: services.msc → SysMain → Startup type: Disabled → Stop.  
 Undo: re-enables and starts the service.
 
+### Disable-UnusedServices.ps1
+Disables unused home-PC services `MapsBroker` (Downloaded Maps Manager) and `Fax`.  
+**Level 1**: services.msc → "Downloaded Maps Manager" / "Fax" → Disabled → Stop.  
+Undo: restores `MapsBroker` to Automatic (Delayed Start) and `Fax` to Manual.
+
 ### Disable-WindowsDefender.ps1
-Disables all Defender components via `Set-MpPreference`: real-time monitoring, behavior monitoring, IOAV protection, network protection, PUA protection, controlled folder access, removable drive and archive scanning. Disables MAPS reporting and sample submission. Suppresses the Security Center notification toast. GUI toggles remain fully interactive.  
-**Level 1**: Windows Security → Virus & threat protection → Virus & threat protection settings.  
-⚠️ Real-time protection restores after reboot if **Tamper Protection** is on — disable it manually in Windows Security GUI first.  
-Undo: re-enables all components.
+Disables Defender components via `Set-MpPreference` (without engine `Policies`, so all protection toggles in GUI remain interactive). Suppresses all Windows Security warnings/notifications: `Windows.SystemToast.SecurityAndMaintenance` and `Windows.Defender.SecurityCenter` (`HKCU`), `Windows Defender\Reporting`, and `DisableNotifications` / `DisableEnhancedNotifications` in `Machine\Registry.pol` via `Manual\LocalGpo.ps1` (genuinely visible in `gpedit.msc` → Windows Security → Notifications) + restarts `SecurityHealthSystray`.  
+**Level 1** (protection toggles) + **Level 2** (`gpedit.msc` for notifications).  
+Undo: restores Defender protection, toasts, and resets notification policies to "Not Configured" in `gpedit.msc`.
 
 ### Disable-WindowsSearch.ps1
 Stops and disables the WSearch service (file indexing). Win+S search still works without an index.  
@@ -317,20 +313,20 @@ Stops and disables the WSearch service (file indexing). Win+S search still works
 Undo: re-enables and starts WSearch.
 
 ### Enable-NetworkDiscoveryAndSharing.ps1
-Starts and sets to Automatic: FDResPub, SSDPSRV, upnphost, fdPHost, LanmanServer. Enables firewall rules for Network Discovery and File and Printer Sharing (via `Set-NetFirewallRule`, with `netsh` fallback for non-English locales).  
+Starts and sets to Automatic: `FDResPub`, `SSDPSRV`, `upnphost`, `fdPHost`, `LanmanServer`. Enables firewall rules for Network Discovery and File and Printer Sharing via locale-independent Group IDs (`@FirewallAPI.dll,-28502`, `@FirewallAPI.dll,-32752`).  
 **Level 1**: Settings → Network → Advanced sharing settings → Turn on network discovery / Turn on file and printer sharing.  
-Undo: sets all five services to Manual, disables the firewall rules.
+Undo: sets `FDResPub`, `SSDPSRV`, `upnphost`, `fdPHost` to Manual (`LanmanServer` is untouched) and disables the firewall rules.
 
 ### Enable-StorageSense.ps1
-Enables Storage Sense: runs every 7 days, clears Recycle Bin files older than 14 days.  
+Enables Storage Sense: runs every 7 days (`2048=7`), cleans temporary files (`04=1`) and Recycle Bin files older than 14 days (`08=1`, `256=14`).  
 **Level 1**: Settings → System → Storage → Storage Sense → turn on; "Configure Storage Sense or run it now" for the schedule.  
-Undo: sets the enabled flag to 0.
+Undo: sets the enabled flag `01=0`.
 
 ### Hide-MeetNowIcon.ps1
-Hides the Meet Now (video call) icon from the system tray.  
-**Level 1**: Right-click the Meet Now icon in tray → Hide. To restore: right-click taskbar → "Show the Meet Now button".  
+Hides the Meet Now (video call) icon from the system tray on Windows 10 (skipped automatically on Windows 11).  
+**Level 2**: gpedit → User Config → Admin Templates → Start Menu and Taskbar → "Remove the Meet Now icon" → Enabled.  
 Registry: `HKCU\...\Policies\Explorer` → `HideSCAMeetNow=1`  
-Undo: sets value to 0.
+Undo: removes the policy value.
 
 ### Hide-SearchBox.ps1
 Hides the search box from the taskbar. Win+S shortcut still works.  
@@ -338,20 +334,26 @@ Hides the search box from the taskbar. Win+S shortcut still works.
 Registry: `HKCU\...\Search` → `SearchboxTaskbarMode=0` (0=hidden, 1=icon, 2=full box)  
 Undo: restores value to 2.
 
+### Unpin-TaskbarApps.ps1
+Unpins all pinned taskbar icons (Edge, Microsoft Store, Mail, etc.) **except File Explorer**, using the native localized Shell verb (`shell32.dll #5387`, locale-independent, without restarting `explorer.exe`).  
+**Level 1**: Right-click any pinned icon on the taskbar → "Unpin from taskbar" (any app can be re-pinned via Start).  
+Undo: attempts to re-pin Edge and Microsoft Store (or pin manually via Start).
+
 ### Remove-OneDriveStartup.ps1
-Removes OneDrive from startup (startup shortcut + Run registry key). OneDrive is not uninstalled.  
+Stops running `OneDriveSetup` / `OneDrive` processes (prevents first-login race condition), disables `OneDrive` and `OneDriveSetup` in `StartupApproved\Run` (exact Task Manager mechanism), and removes `Startup\OneDrive.lnk` and `OneDriveSetup` from `Run`. OneDrive is not uninstalled.  
 **Level 1**: Task Manager → Startup tab → Microsoft OneDrive → Disable.  
-Undo: restores the Run key.
+Undo: sets Enabled in `StartupApproved\Run` and restores the `HKCU\...\Run` key.
 
 ### Set-HighPerformancePower.ps1
-Activates the "High Performance" power scheme. **Applied only on desktop PCs** — detected via `Win32_SystemEnclosure.ChassisTypes` (types 3,4,5,6,7,13,15,16). On laptops and tablets the script skips to preserve battery life.  
+Activates the "High Performance" power scheme. **Applied only on desktop PCs / VMs without a battery** — detected via `Win32_SystemEnclosure.ChassisTypes` (3,4,5,6,7,13,15,16,35,36 and 1,2 without battery) + `Win32_Battery`. Restores the scheme via `powercfg /duplicatescheme` if hidden/missing.  
 **Level 1**: Control Panel → Power Options → High performance.  
 Undo: activates the Balanced scheme (GUID `381b4222-f694-41f0-9685-ff5bb260df2e`).
 
 ### Set-PasswordNeverExpires.ps1
-Sets `PasswordNeverExpires=True` and `MustChangePassword=False` for all active local accounts. Applies `net accounts /maxpwage:unlimited` for the global policy. `MustChangePassword` is set via `net user <name> /logonpasswordchg:no` since `Set-LocalUser` does not expose this flag.  
-**Level 1**: compmgmt.msc → Local Users and Groups → Users → right-click → Properties → uncheck "User must change password at next logon" / check "Password never expires".  
-Undo: sets PasswordNeverExpires=False, restores maxpwage to 42 days.
+Sets `PasswordNeverExpires=True` and `MustChangePassword=False` for all active local accounts (`PrincipalSource = Local`, safe when Microsoft Accounts exist). Applies `net accounts /maxpwage:unlimited`, `net accounts /minpwlen:0`, and `HKLM\SYSTEM\CurrentControlSet\Control\Lsa\LimitBlankPasswordUse=0` (allows blank passwords locally and over the network).  
+**Level 1** (Pro/Enterprise): compmgmt.msc → Local Users and Groups → Users → Properties.  
+**Level 2**: secpol.msc → Security Options → "Accounts: Limit local account use of blank passwords to console logon only" → Disabled.  
+Undo: sets `PasswordNeverExpires=False`, `maxpwage:42`, and `LimitBlankPasswordUse=1`.
 
 ### Set-W11StartMenuLeft.ps1
 Moves the Start button to the left corner of the taskbar. **Applied only on Windows 11** (build ≥ 22000) — skips silently on Windows 10.  
@@ -360,7 +362,7 @@ Registry: `HKCU\...\Explorer\Advanced` → `TaskbarAl=0` (0=left, 1=center)
 Undo: sets TaskbarAl=1.
 
 ### Create-TempSymlink.ps1
-Creates a symbolic link `C:\[Cyr-T]emp` where the T is the Cyrillic letter U+0422 (visually identical to Latin T), pointing to `%TEMP%` of the current user. Useful for software that hardcodes `C:\Temp`. Requires Administrator rights. If the link already exists as a symlink it is replaced; if it is a real folder the script exits without changes.  
+Creates a symbolic link `C:\Тemp` (where the T is the Cyrillic letter `U+0422`, visually identical to Latin T) pointing to `%TEMP%` of the current user. Designed intentionally for quick manual access to clean temporary files without conflicting with a real Latin `C:\Temp` folder created by software. Requires Administrator rights. If the link already exists as a symlink it is replaced; if it is a real folder the script exits without changes.  
 Undo: removes the symlink only.
 
 ### Create-TotalCommanderDir.ps1

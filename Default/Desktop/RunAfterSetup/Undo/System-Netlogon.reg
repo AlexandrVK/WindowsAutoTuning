@@ -1,5 +1,0 @@
-Windows Registry Editor Version 5.00
-
-;Восстановить стандартный срок действия пароля Netlogon (30 дней)
-[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters]
-"MaxPWAge"=dword:0000001e

@@ -1,4 +1,7 @@
-# Удалить символическую ссылку C:\Тemp (буква Т — кириллическая)
+﻿# Удалить символическую ссылку C:\Тemp (кириллическая «Т», U+0422), не затрагивая реальный %TEMP%
+# Remove symbolic link C:\Тemp (Cyrillic "Т", U+0422) without touching the real %TEMP% folder
+#
+# УРОВЕНЬ 3 / LEVEL 3 — Прямая команда скриптом (или удаление ссылки в Проводнике / delete link in Explorer)
 
 $cyrT     = [char]0x0422
 $linkPath = "C:\$($cyrT)emp"

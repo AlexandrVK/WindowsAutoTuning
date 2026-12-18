@@ -1,8 +1,0 @@
-Windows Registry Editor Version 5.00
-
-;Восстановить только английскую раскладку, удалить русский и украинский
-[HKEY_CURRENT_USER\Keyboard Layout\Preload]
-"1"="00000409"
-
-[-HKEY_CURRENT_USER\Keyboard Layout\Preload\2]
-[-HKEY_CURRENT_USER\Keyboard Layout\Preload\3]

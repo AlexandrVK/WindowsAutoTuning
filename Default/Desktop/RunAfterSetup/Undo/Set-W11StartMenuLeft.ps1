@@ -1,5 +1,9 @@
-# Вернуть кнопку Пуск по центру панели задач (только Windows 11)
-# УРОВЕНЬ 1 - GUI: Параметры -> Персонализация -> Панель задач -> Поведение -> По центру
+﻿# Вернуть кнопку «Пуск» по центру панели задач (только Windows 11)
+# Restore Windows 11 taskbar alignment to Center (Windows 11 only)
+#
+# УРОВЕНЬ 1 / LEVEL 1 — GUI:
+#   RU: Параметры (Win+I) -> Персонализация -> Панель задач -> Поведение панели задач -> По центру
+#   EN: Settings (Win+I) -> Personalization -> Taskbar -> Taskbar behaviors -> Taskbar alignment: Center
 
 $build = [System.Environment]::OSVersion.Version.Build
 $major = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").CurrentMajorVersionNumber

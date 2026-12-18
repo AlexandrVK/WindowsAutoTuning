@@ -1,9 +1,18 @@
-# Включить сетевое обнаружение и общий доступ к файлам и принтерам
+﻿# Включить сетевое обнаружение и общий доступ к файлам и принтерам
+# Enable Network Discovery and File and Printer Sharing
 #
-# УРОВЕНЬ 1 - GUI:
-#   Параметры (Win+I) -> Сеть и Интернет -> Ethernet (или Wi-Fi)
-#   -> Изменить дополнительные параметры общего доступа
-#   Включить: Сетевое обнаружение, Общий доступ к файлам и принтерам
+# УРОВЕНЬ 1 / LEVEL 1 — GUI (полностью обратимо / fully reversible in GUI):
+#   RU: Панель управления -> Центр управления сетями и общим доступом -> Изменить дополнительные параметры общего доступа
+#       (или Win 11: Параметры -> Сеть и Интернет -> Дополнительные сетевые параметры -> Дополнительные параметры общего доступа)
+#       -> «Включить сетевое обнаружение» и «Включить общий доступ к файлам и принтерам»
+#   EN: Control Panel -> Network and Sharing Center -> Change advanced sharing settings
+#       (or Win 11: Settings -> Network & internet -> Advanced network settings -> Advanced sharing settings)
+#       -> "Turn on network discovery" and "Turn on file and printer sharing"
+#
+# Что изменено / What changed:
+#   До / Before:    Службы FDResPub/SSDPSRV/upnphost/fdPHost в Manual, правила брандмауэра отключены
+#   После / After:  Службы запущены и переведены в Automatic; активированы группы правил брандмауэра
+#                   @FirewallAPI.dll,-28502 (File & Printer Sharing) и @FirewallAPI.dll,-32752 (Network Discovery)
 
 $services = @('FDResPub','SSDPSRV','upnphost','fdPHost','LanmanServer')
 foreach ($svcName in $services) {
@@ -15,14 +24,15 @@ foreach ($svcName in $services) {
     }
 }
 
-try {
-    Set-NetFirewallRule -DisplayGroup "Network Discovery"           -Enabled True -Profile Any -ErrorAction Stop
-    Set-NetFirewallRule -DisplayGroup "File and Printer Sharing"    -Enabled True -Profile Any -ErrorAction Stop
-    Write-Host "Firewall rules enabled."
-} catch {
-    Write-Warning "Set-NetFirewallRule failed, trying netsh..."
-    netsh advfirewall firewall set rule group="File and Printer Sharing" new enable=yes 2>&1
-    netsh advfirewall firewall set rule group="Network Discovery"        new enable=yes 2>&1
-    Write-Host "Firewall rules enabled via netsh."
+# --- Активировать правила брандмауэра через locale-independent Group ID ---
+$groups = @('@FirewallAPI.dll,-28502', '@FirewallAPI.dll,-32752')
+foreach ($grp in $groups) {
+    try {
+        Enable-NetFirewallRule -Group $grp -ErrorAction Stop
+        Write-Host "Firewall group enabled: $grp"
+    } catch {
+        Write-Warning "Enable-NetFirewallRule failed for $grp : $_"
+    }
 }
-Write-Host "Network discovery and sharing enabled."
+
+Write-Host "Network discovery and file/printer sharing enabled."

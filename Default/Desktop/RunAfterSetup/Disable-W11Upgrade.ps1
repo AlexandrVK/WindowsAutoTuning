@@ -1,34 +1,52 @@
-# Заблокировать предложение обновления до Windows 11
-# Применяется только на Windows 10 — на Windows 11 пропускается автоматически
+﻿# Заблокировать предложение обновления до Windows 11 (только Windows 10)
+# Block Windows 11 upgrade offer by pinning target Windows 10 release (Windows 10 only)
 #
-# УРОВЕНЬ 3 - реестр (прямая запись, gpedit эту ветку не показывает):
-#   HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
-#   ProductVersion           = "Windows 10"
-#   TargetReleaseVersion     = dword:1
-#   TargetReleaseVersionInfo = "22H2"
+# УРОВЕНЬ 2 / LEVEL 2 — Локальная групповая политика (gpedit.msc, записывается в Machine\Registry.pol):
+#   RU: Win+R -> gpedit.msc -> Конфигурация компьютера -> Административные шаблоны
+#       -> Компоненты Windows -> Центр обновления Windows
+#       -> Управление обновлениями, предлагаемыми из Центра обновления Windows
+#       -> «Выбор целевой версии обновления компонентов» -> Включено:
+#          Продукт: "Windows 10", Целевая версия: "22H2" (или текущая DisplayVersion на LTSC)
+#   EN: Win+R -> gpedit.msc -> Computer Configuration -> Administrative Templates
+#       -> Windows Components -> Windows Update
+#       -> Manage updates offered from Windows Update
+#       -> "Select the target Feature Update version" -> Enabled:
+#          Product: "Windows 10", Target version: "22H2" (or current DisplayVersion on LTSC)
 #
-# Проверить что сработало:
-#   regedit -> HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
-#   Должны быть три перечисленных выше значения.
-#
-# Обновления безопасности и качества продолжают работать в штатном режиме.
-# Удалить настройку: запустить Undo-версию скрипта.
+# Что изменено / What changed:
+#   До / Before:    Не задано (Windows Update может предлагать Windows 11)
+#   После / After:  ProductVersion="Windows 10", TargetReleaseVersion=1, TargetReleaseVersionInfo="22H2"
+#   На Windows 11 (сборка >= 22000) скрипт пропускается автоматически.
 
-$major = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").CurrentMajorVersionNumber
 $build = [System.Environment]::OSVersion.Version.Build
-
-if ($major -ge 11 -or $build -ge 22000) {
-    Write-Host "Windows 11 detected (major=$major, build=$build) - skipping."
+if ($build -ge 22000) {
+    Write-Host "Windows 11 detected (build=$build) - skipping."
     exit 0
 }
 
-Write-Host "Windows 10 detected. Blocking Windows 11 upgrade offer..."
+$cv = Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+$edition = "$($cv.EditionID)"
+$targetRelease = if ($edition -match 'EnterpriseS|LTSC|LTSB' -and $cv.DisplayVersion) {
+    "$($cv.DisplayVersion)"
+} else {
+    "22H2"
+}
 
-$key = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate"
-If (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+$helper = Join-Path $PSScriptRoot "Manual\LocalGpo.ps1"
+if (Test-Path $helper) { . $helper }
 
-Set-ItemProperty -Path $key -Name "ProductVersion"           -Type String -Value "Windows 10"
-Set-ItemProperty -Path $key -Name "TargetReleaseVersion"     -Type DWord  -Value 1
-Set-ItemProperty -Path $key -Name "TargetReleaseVersionInfo" -Type String -Value "22H2"
+$key = "SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate"
+Write-Host "Windows 10 detected (build=$build, edition=$edition). Pinning target release to $targetRelease..."
 
-Write-Host "Done. Verify: regedit -> HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate"
+if (Get-Command Set-LocalGpoValue -ErrorAction SilentlyContinue) {
+    Set-LocalGpoValue -Scope Machine -Key $key -Name "ProductVersion"           -Type String -Value "Windows 10"
+    Set-LocalGpoValue -Scope Machine -Key $key -Name "TargetReleaseVersion"     -Type DWord  -Value 1
+    Set-LocalGpoValue -Scope Machine -Key $key -Name "TargetReleaseVersionInfo" -Type String -Value $targetRelease
+    Write-Host "Windows 11 upgrade blocked via Local Group Policy (visible in gpedit.msc)."
+} else {
+    if (-not (Test-Path "HKLM:\$key")) { New-Item -Path "HKLM:\$key" -Force | Out-Null }
+    Set-ItemProperty -Path "HKLM:\$key" -Name "ProductVersion"           -Type String -Value "Windows 10"
+    Set-ItemProperty -Path "HKLM:\$key" -Name "TargetReleaseVersion"     -Type DWord  -Value 1
+    Set-ItemProperty -Path "HKLM:\$key" -Name "TargetReleaseVersionInfo" -Type String -Value $targetRelease
+    Write-Warning "Manual\LocalGpo.ps1 not found - applied to live registry only."
+}

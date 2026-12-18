@@ -1,12 +1,15 @@
 @echo off
-:: Установить часовой пояс Украины: FLE Standard Time (UTC+2 зима / UTC+3 лето)
+:: РЈСЃС‚Р°РЅРѕРІРёС‚СЊ С‡Р°СЃРѕРІРѕР№ РїРѕСЏСЃ РЈРєСЂР°РёРЅС‹: FLE Standard Time (UTC+02:00 Р·РёРјР° / UTC+03:00 Р»РµС‚Рѕ)
+:: Set Ukraine time zone: FLE Standard Time (UTC+02:00 winter / UTC+03:00 summer)
 ::
-:: УРОВЕНЬ 1 - GUI:
-::   Параметры (Win+I) -> Время и язык -> Дата и время
-::   -> Часовой пояс: "(UTC+02:00) Хельсинки, Киев, Рига, София, Таллин, Вильнюс"
+:: РЈР РћР’Р•РќР¬ 1 / LEVEL 1 вЂ” GUI (РїРѕР»РЅРѕСЃС‚СЊСЋ РѕР±СЂР°С‚РёРјРѕ / fully reversible in GUI):
+::   RU: РџР°СЂР°РјРµС‚СЂС‹ (Win+I) -> Р’СЂРµРјСЏ Рё СЏР·С‹Рє -> Р”Р°С‚Р° Рё РІСЂРµРјСЏ
+::       -> Р§Р°СЃРѕРІРѕР№ РїРѕСЏСЃ: В«(UTC+02:00) РҐРµР»СЊСЃРёРЅРєРё, РљРёРµРІ, Р РёРіР°, РЎРѕС„РёСЏ, РўР°Р»Р»РёРЅ, Р’РёР»СЊРЅСЋСЃВ»
+::   EN: Settings (Win+I) -> Time & language -> Date & time
+::       -> Time zone: "(UTC+02:00) Helsinki, Kyiv, Riga, Sofia, Tallinn, Vilnius"
 ::
-:: Команда: tzutil /s "FLE Standard Time"
-:: До изменения: часовой пояс как при установке Windows
-:: После: FLE Standard Time
+:: Р§С‚Рѕ РёР·РјРµРЅРµРЅРѕ / What changed:
+::   Р”Рѕ / Before:    Р§Р°СЃРѕРІРѕР№ РїРѕСЏСЃ, РІС‹Р±СЂР°РЅРЅС‹Р№ РїСЂРё СѓСЃС‚Р°РЅРѕРІРєРµ Windows
+::   РџРѕСЃР»Рµ / After:  tzutil /s "FLE Standard Time"
 
 tzutil /s "FLE Standard Time"

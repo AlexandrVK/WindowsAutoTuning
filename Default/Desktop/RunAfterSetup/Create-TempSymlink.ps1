@@ -1,8 +1,17 @@
-# Создание символической ссылки C:\Тemp -> %TEMP% текущего пользователя
-# Буква "Т" в имени — кириллическая (U+0422), визуально идентична латинской T
-# Цель: C:\Users\<username>\AppData\Local\Temp
+﻿# Создать символическую ссылку C:\Тemp (кириллическая «Т», U+0422) -> %TEMP% текущего пользователя
+# Create symbolic link C:\Тemp (Cyrillic "Т", U+0422) -> current user's %TEMP%
 #
-# Путь задаётся через [char]0x0422 — не зависит от кодировки файла при запуске
+# УРОВЕНЬ 3 / LEVEL 3 — Прямая команда скриптом (GUI / gpedit аналога нет / no GUI or gpedit equivalent):
+#   RU: Позволяет быстро открывать и очищать папку %TEMP% из корня C:\ без конфликта
+#       с реальной латинской папкой C:\Temp, которую может создать сторонний софт.
+#       Просмотр/удаление в Проводнике: C:\Тemp (удаление ссылки не затрагивает исходный %TEMP%).
+#   EN: Provides quick manual access to %TEMP% from C:\ without conflicting with a Latin
+#       C:\Temp folder created by third-party software.
+#       View/remove in File Explorer: C:\Тemp (deleting the symlink keeps real %TEMP% intact).
+#
+# Что изменено / What changed:
+#   До / Before:    Ссылка C:\Тemp отсутствует (not present)
+#   После / After:  C:\Тemp (U+0422) -> C:\Users\<user>\AppData\Local\Temp
 
 $cyrT       = [char]0x0422
 $linkPath   = "C:\$($cyrT)emp"

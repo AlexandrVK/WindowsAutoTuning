@@ -1,14 +1,15 @@
-# Переместить кнопку Пуск в левый угол панели задач (только Windows 11)
+﻿# Переместить кнопку «Пуск» в левый угол панели задач (только Windows 11)
+# Align Windows 11 taskbar / Start button to the Left (Windows 11 only)
 #
-# УРОВЕНЬ 1 - GUI (Windows 11):
-#   Параметры (Win+I) -> Персонализация -> Панель задач
-#   -> Поведение панели задач -> Выравнивание панели задач: По левому краю
+# УРОВЕНЬ 1 / LEVEL 1 — GUI (полностью обратимо / fully reversible in GUI):
+#   RU: Параметры (Win+I) -> Персонализация -> Панель задач -> Поведение панели задач
+#       -> «Выравнивание панели задач»: По левому краю
+#   EN: Settings (Win+I) -> Personalization -> Taskbar -> Taskbar behaviors
+#       -> "Taskbar alignment": Left
 #
-# Скрипт применяет настройку только на Windows 11 (сборка >= 22000).
-# На Windows 10 завершается без изменений.
-#
-# Реестр: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced -> TaskbarAl
-#   0 = по левому краю, 1 = по центру (по умолчанию в Windows 11)
+# Что изменено / What changed:
+#   До / Before:    HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced -> TaskbarAl = 1 (по центру / Center)
+#   После / After:  TaskbarAl = 0 (по левому краю / Left; на Windows 10 пропускается автоматически)
 
 $build = [System.Environment]::OSVersion.Version.Build
 $major = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion").CurrentMajorVersionNumber
